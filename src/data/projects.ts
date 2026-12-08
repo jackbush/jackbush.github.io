@@ -147,20 +147,6 @@ export const projects: Project[] = [
         },
     },
     {
-        name: "Chromist",
-        description:
-            "Get your colours right. Build palettes for modern devices, see how they appear on old screens, audit accessibility against any standards.",
-        url: "https://jackbush.github.io/chromist/",
-        cover: { format: "square", image: chromistCover },
-    },
-    {
-        name: "Seeing Britain",
-        description:
-            "Learning my adoptive home by visiting every county. Mostly done by bicycle, tracked on an interactive map.",
-        url: "https://jackbush.github.io/seeing-britain/",
-        cover: { format: "square", image: seeingBritainCover },
-    },
-    {
         name: "Zen and the Art of Bikepacking Maintenance",
         description:
             "Photos for an essay on The Radavist about gumption, romantic thinking, quality, and bikepacking across Europe.",
@@ -190,6 +176,20 @@ export const projects: Project[] = [
             "Make QR codes without having your data scraped. Highly customisable, ISO-compliant and ad-free.",
         url: "https://jackbush.github.io/quadra/",
         cover: { format: "landscape", image: quadraCover },
+    },
+    {
+        name: "Chromist",
+        description:
+            "Get your colours right. Build palettes for modern devices, see how they appear on old screens, audit accessibility against any standards.",
+        url: "https://jackbush.github.io/chromist/",
+        cover: { format: "square", image: chromistCover },
+    },
+    {
+        name: "Seeing Britain",
+        description:
+            "Learning my adoptive home by visiting every county. Mostly done by bicycle, tracked on an interactive map.",
+        url: "https://jackbush.github.io/seeing-britain/",
+        cover: { format: "square", image: seeingBritainCover },
     },
     {
         name: "Geode",
