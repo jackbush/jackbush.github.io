@@ -154,11 +154,11 @@ export const projects: Project[] = [
         cover: { format: "square", image: chromistCover },
     },
     {
-        name: "Metty",
+        name: "Seeing Britain",
         description:
-            "Interface prototype for a robotic meditation timer, styled like a record player. Hardware build in progress.",
-        url: "https://jackbush.github.io/metty/",
-        cover: { format: "square", image: mettyCover },
+            "Learning my adoptive home by visiting every county. Mostly done by bicycle, tracked on an interactive map.",
+        url: "https://jackbush.github.io/seeing-britain/",
+        cover: { format: "square", image: seeingBritainCover },
     },
     {
         name: "Zen and the Art of Bikepacking Maintenance",
@@ -178,11 +178,11 @@ export const projects: Project[] = [
         },
     },
     {
-        name: "Seeing Britain",
+        name: "Metty",
         description:
-            "Learning my adoptive home by visiting every county. Mostly done by bicycle, tracked on an interactive map.",
-        url: "https://jackbush.github.io/seeing-britain/",
-        cover: { format: "square", image: seeingBritainCover },
+            "Interface prototype for a robotic meditation timer, styled like a record player. Hardware build in progress.",
+        url: "https://jackbush.github.io/metty/",
+        cover: { format: "landscape", image: mettyCover },
     },
     {
         name: "Quadra",
