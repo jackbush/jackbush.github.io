@@ -32,6 +32,8 @@ const moreAttrs = perBrowser
 const vimeo = "vimeo" in project ? project.vimeo : null;
 const cover = "cover" in project ? project.cover : null;
 const side = cover?.format === "phone" || cover?.format === "square";
+// Every card but a phone one has the wash behind its text.
+const wash = cover?.format !== "phone";
 // A video plays in place, so its card isn't a link.
 const Tag = vimeo ? "div" : "a";
 const link = "url" in project ? linkTo(project.url) : null;
@@ -94,7 +96,7 @@ const NARROW = {
                     )}
                 </div>
             )}
-            <div class="text">
+            <div class:list={["text", { wash }]}>
                 <h3 class="name">
                     {link?.newTab ? (
                         <NewTab text={project.name} />
@@ -106,7 +108,7 @@ const NARROW = {
             </div>
         </Tag>
         {more && moreLink && (
-            <a class="more" {...moreAttrs}>
+            <a class:list={["more", { wash }]} {...moreAttrs}>
                 <span class="text-body">{more.label}</span>
                 {moreLink.newTab ? <NewTab /> : <Chevron />}
             </a>
@@ -166,28 +168,6 @@ const NARROW = {
 
     .card:not(.phone) .text {
         padding: var(--card-padding);
-    }
-
-    /* The text and the bar sit on a wash of the theme colour blended over the page (cardWash
-       in theme.ts): worked out flat without the backdrop, blended live over its canvas with
-       it (only in the real page, whose text is then transparent, so only the wash blends).
-       Not under their lines, which the ink copies draw over the page colour, and not in the
-       copies at all (it would go through their blends). */
-    .card:not(.phone) .text,
-    .card:not(.phone) .more {
-        background: var(--card-wash-flat);
-        background-clip: padding-box;
-    }
-
-    :global(html.backdrop-on main) .card:not(.phone) .text,
-    :global(html.backdrop-on main) .card:not(.phone) .more {
-        background: var(--card-wash);
-        mix-blend-mode: var(--card-wash-blend);
-    }
-
-    :global(.ink) .card .text,
-    :global(.ink) .card .more {
-        background: none;
     }
 
     .name {

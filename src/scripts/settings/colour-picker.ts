@@ -3,11 +3,14 @@
 // under it. OKHSL (okhsl.ts) is HSL rebuilt on OKLab: even steps look even, and the whole square
 // is inside sRGB, which is what params store.
 //
-// The picker owns its coordinates, so the hue survives a pass through grey. Desktop: 90% of the
-// pane's width, centred on it, under the row being edited and nudged up to stay on screen; drag
-// its title bar to put it elsewhere, and it stays there until the page reloads. Phones: over
-// the settings sheet, exactly its size. A press outside it, or Escape, closes it.
+// The picker owns its coordinates, so the hue survives a pass through grey. Desktop, from the
+// settings pane: 90% of the pane's width, centred on it, under the row being edited; from a
+// button on the page: right-aligned with it, above it if there's room. Either way it's nudged
+// to stay on screen; drag its title bar to put it elsewhere, and it stays there until the page
+// reloads. Phones: a sheet along the bottom, the settings sheet's size. A press outside it, or
+// Escape, closes it.
 
+import "./colour-picker.css";
 import { hexToOkhsl, okhslRow, okhslToHex } from "./okhsl";
 
 /** Square fill resolution: a smooth gradient, computed small and stretched. */
@@ -17,13 +20,19 @@ const HUE_STOPS = 24;
 const PHONE = "(max-width: 699px)";
 /** Gap kept between the window and the screen's edges. */
 const MARGIN = 8;
+/** Width when it opens from a button on the page, CSS px. */
+const WIDTH = 320;
 
 export interface ColourPicker {
-    /** Open for `anchor` (the row's swatch) at `hex`; `onInput` gets each new hex. */
+    /**
+     * Open for `anchor` (the row's swatch, or a button) at `hex`; `onInput` gets each new hex,
+     * and `onClose` runs once it's shut.
+     */
     open(
         anchor: HTMLElement,
         hex: string,
         onInput: (hex: string) => void,
+        onClose?: () => void,
     ): void;
     close(): void;
     /** The swatch it's open for, if any. */
@@ -78,6 +87,7 @@ export function createColourPicker(): ColourPicker {
 
     let anchor: HTMLElement | null = null;
     let onInput: ((hex: string) => void) | null = null;
+    let onClose: (() => void) | null = null;
     // The picker's own coordinates (OKHSL, each 0–1), and the last hex it wrote.
     let H = 0,
         S = 0,
@@ -208,23 +218,32 @@ export function createColourPicker(): ColourPicker {
                 Math.min(y, innerHeight - MARGIN - win.offsetHeight),
             ) + "px";
     }
-    /** Under the anchor's row, centred on the pane at 90% of its width; or where it was dragged. */
+    /** By the anchor (see the top of this file), or where it was dragged. */
     function place() {
         if (!anchor) return;
         if (matchMedia(PHONE).matches) {
             win.style.cssText = "";
             return;
         }
-        const pane = (
-            document.getElementById("settings") ?? document.body
-        ).getBoundingClientRect();
-        win.style.width = pane.width * 0.9 + "px";
+        const pane = anchor.closest("#settings")?.getBoundingClientRect();
+        win.style.width =
+            (pane
+                ? pane.width * 0.9
+                : Math.min(WIDTH, innerWidth - 2 * MARGIN)) + "px";
         if (moved) {
             put(moved.x, moved.y);
             return;
         }
-        const row = (anchor.closest(".row") ?? anchor).getBoundingClientRect();
-        put(pane.left + pane.width * 0.05, row.bottom + 4);
+        if (pane) {
+            const row = (
+                anchor.closest(".row") ?? anchor
+            ).getBoundingClientRect();
+            put(pane.left + pane.width * 0.05, row.bottom + 4);
+            return;
+        }
+        const a = anchor.getBoundingClientRect();
+        const above = a.top - 4 - win.offsetHeight;
+        put(a.right - win.offsetWidth, above >= MARGIN ? above : a.bottom + 4);
     }
 
     // Desktop: the title bar moves the window.
@@ -254,11 +273,13 @@ export function createColourPicker(): ColourPicker {
     function close() {
         if (!anchor) return;
         const was = anchor;
+        const done = onClose;
         win.hidden = true;
         anchor.setAttribute("aria-expanded", "false");
         anchor = null;
-        onInput = null;
+        onInput = onClose = null;
         if (win.contains(document.activeElement)) was.focus();
+        done?.();
     }
 
     // A press anywhere outside closes it (the swatch that opened it toggles it itself).
@@ -284,19 +305,22 @@ export function createColourPicker(): ColourPicker {
     });
     shut.addEventListener("click", close);
     addEventListener("resize", place);
-    document.getElementById("controls")?.addEventListener(
+    // Scrolling the pane or the page moves the anchor; scroll doesn't bubble, so catch it on
+    // the way down.
+    document.addEventListener(
         "scroll",
         () => {
             if (!moved) place();
         },
-        { passive: true },
+        { passive: true, capture: true },
     );
 
     return {
-        open(a, hex, cb) {
+        open(a, hex, cb, done) {
             if (anchor) close();
             anchor = a;
             onInput = cb;
+            onClose = done ?? null;
             anchor.setAttribute("aria-expanded", "true");
             setFrom(hex);
             win.hidden = false;

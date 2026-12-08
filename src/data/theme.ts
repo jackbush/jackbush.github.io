@@ -1,6 +1,6 @@
 // The theme colours, the text, and how a switch between the two pages moves. Every
 // tunable value for the theme and the backdrop lives here. They're tuned live in the home
-// page's settings pane (the brush; src/data/settings.ts), which edits the objects here in place
+// page's settings pane (src/data/settings.ts; not on the page for now), which edits the objects here in place
 // (the page and the backdrop read them as they draw), and `npm run tweak` writes what it
 // copies back into this file.
 //
@@ -8,6 +8,8 @@
 // inverse is the Projects text and the Roles page. Each page's text is that page's
 // inverse, at full strength for headings, strong text and lines, and at a lower
 // opacity for body text.
+
+import { hexToOkhsl, okhslToHex } from "../scripts/settings/okhsl";
 
 export type Mode = "projects" | "roles";
 export const MODES: Mode[] = ["projects", "roles"];
@@ -180,6 +182,27 @@ export function contrastProblems(themeColour: string) {
         }
     }
     return problems;
+}
+
+/** Lightness steps tried, each way, by `nearestPassing`. */
+const SHADE_STEPS = 1000;
+
+/**
+ * The theme colour itself if it passes, or the nearest shade of it that does: the same hue and
+ * saturation (OKHSL), lighter or darker, whichever is the smaller change. White and black
+ * always pass, so there's always one.
+ */
+export function nearestPassing(themeColour: string) {
+    const { h, s, l } = hexToOkhsl(themeColour);
+    const hue = Number.isNaN(h) ? 0 : h;
+    for (let i = 0; i <= SHADE_STEPS; i++) {
+        for (const at of [l - i / SHADE_STEPS, l + i / SHADE_STEPS]) {
+            if (at < 0 || at > 1) continue;
+            const shade = i ? okhslToHex(hue, s, at) : themeColour;
+            if (!contrastProblems(shade).length) return shade;
+        }
+    }
+    return okhslToHex(hue, s, l < 0.5 ? 0 : 1);
 }
 
 for (const themeColour of themeColours) {

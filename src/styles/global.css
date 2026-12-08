@@ -219,6 +219,28 @@ ol {
     gap: var(--gutter);
 }
 
+/* ── Wash ─────────────────────────────────────────────────────────
+   Behind a project card's text and link bar, and the colour row: the theme
+   colour blended over the page (cardWash in theme.ts), worked out flat without
+   the backdrop, blended live over its canvas with it (only in the real page,
+   whose text is then transparent, so only the wash blends). Not under borders,
+   which the ink copies draw over the page colour, and not in the copies at all
+   (it would go through their blends). */
+
+.wash {
+    background: var(--card-wash-flat);
+    background-clip: padding-box;
+}
+
+html.backdrop-on main .wash {
+    background: var(--card-wash);
+    mix-blend-mode: var(--card-wash-blend);
+}
+
+.ink .wash {
+    background: none;
+}
+
 /* ── Backdrop ─────────────────────────────────────────────────────
    With WebGL2 (and once its first frame is drawn), src/scripts/backdrop.ts
    paints the page colour on a canvas behind everything and sets
