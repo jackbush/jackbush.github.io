@@ -189,7 +189,7 @@ export const projects: Project[] = [
         description:
             "Make QR codes without having your data scraped. Highly customisable, ISO-compliant and ad-free.",
         url: "https://jackbush.github.io/quadra/",
-        cover: { format: "square", image: quadraCover },
+        cover: { format: "landscape", image: quadraCover },
     },
     {
         name: "Geode",
