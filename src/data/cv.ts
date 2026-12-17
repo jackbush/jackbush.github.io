@@ -1,19 +1,14 @@
-// The CV (src/pages/pdf.astro): its versions, one per location, its skills and its design
-// settings. The build prints each version to a PDF (src/integrations/cv-pdfs.ts).
+// The CV (src/pages/pdf.astro): its PDF, its skills and its design settings. The build prints
+// the page to the PDF (src/integrations/cv-pdfs.ts).
 
 export const CV_PAGE = "/pdf";
 
-/** One version per place, each a PDF; the first is the page's default. */
-export const cvVersions = [
-    { key: "nz", location: "Christchurch, NZ" },
-    { key: "uk", location: "London, UK" },
-].map((v) => ({
-    ...v,
+export const cvPdf = {
     /** Where the build writes the PDF, under dist/. */
-    path: `cv/cv-jack-bush-${v.key}.pdf`,
+    path: "cv/cv-jack-bush.pdf",
     /** The name it downloads as. */
-    filename: `CV Jack Bush ${v.key.toUpperCase()}.pdf`,
-}));
+    filename: "CV Jack Bush.pdf",
+};
 
 /** Skills, in groups run together as one paragraph, lower case after each group name. */
 export const cvSkills: { group: string; skills: string[] }[] = [
@@ -98,7 +93,7 @@ const mm = (name: string, label: string, value: number) => ({
 
 /** Every design setting on the CV page, in the editor sidebar's groups. Colours are each
  *  ≥5.7:1 on the paper. Under `astro dev`, edits made in the sidebar ride along in the URL
- *  and into the PDFs the dev server prints. */
+ *  and into the PDF the dev server prints. */
 export const cvDesign: { group: string; settings: CvSetting[] }[] = [
     {
         group: "Colours",

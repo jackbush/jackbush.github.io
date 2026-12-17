@@ -1,4 +1,4 @@
-// Prints each version of the CV page to its PDF with headless Chrome, so the page's download
+// Prints the CV page to its PDF with headless Chrome, so the page's download
 // button has files to fetch: after a build into dist/, and on request under `astro dev`, with
 // any design settings edited in the page's sidebar (passed on in the PDF's query). The page
 // lays itself out in the browser (fonts, then pagination), so Chrome loads it from a server
@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { CV_PAGE, cvVersions } from "../data/cv";
+import { CV_PAGE, cvPdf } from "../data/cv";
 
 const CHROMES = [
     process.env.CHROME_PATH,
@@ -33,8 +33,7 @@ const TYPES: Record<string, string> = {
     ".png": "image/png",
 };
 
-/** Prints the CV page, served from `origin`, with `query` (its version and any edits), to the
- *  PDF at `out`. */
+/** Prints the CV page, served from `origin`, with `query` (any edits), to the PDF at `out`. */
 async function print(origin: string, query: URLSearchParams, out: string) {
     const chrome = CHROMES.find((c) => c && existsSync(c));
     if (!chrome)
@@ -82,16 +81,12 @@ export default function cvPdfs(): AstroIntegration {
     return {
         name: "cv-pdfs",
         hooks: {
-            // Under `astro dev`, prints a version whenever its PDF is asked for, from the dev
+            // Under `astro dev`, prints the PDF whenever it's asked for, from the dev
             // server itself, so the download always matches the code.
             "astro:server:setup": ({ server, logger }) => {
                 server.middlewares.use(async (req, res, next) => {
                     const url = new URL(req.url!, "http://x");
-                    const version = cvVersions.find(
-                        (v) => url.pathname === `/${v.path}`,
-                    );
-                    if (!version) return next();
-                    url.searchParams.set("location", version.key);
+                    if (url.pathname !== `/${cvPdf.path}`) return next();
                     const { port } =
                         server.httpServer!.address() as AddressInfo;
                     const dir = await mkdtemp(join(tmpdir(), "cv-pdfs-"));
@@ -118,14 +113,12 @@ export default function cvPdfs(): AstroIntegration {
                 const server = await serve(root);
                 const { port } = server.address() as AddressInfo;
                 try {
-                    for (const { key, path } of cvVersions) {
-                        await print(
-                            `http://127.0.0.1:${port}`,
-                            new URLSearchParams({ location: key }),
-                            join(root, path),
-                        );
-                        logger.info(path);
-                    }
+                    await print(
+                        `http://127.0.0.1:${port}`,
+                        new URLSearchParams(),
+                        join(root, cvPdf.path),
+                    );
+                    logger.info(cvPdf.path);
                 } finally {
                     server.close();
                 }
