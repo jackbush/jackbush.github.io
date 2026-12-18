@@ -1,7 +1,7 @@
-// The CV (src/pages/pdf.astro): its PDF, its skills and its design settings. The build prints
+// The CV (src/pages/cv.astro): its PDF, its skills and its design settings. The build prints
 // the page to the PDF (src/integrations/cv-pdfs.ts).
 
-export const CV_PAGE = "/pdf";
+export const CV_PAGE = "/cv";
 
 export const cvPdf = {
     /** Where the build writes the PDF, under dist/. */

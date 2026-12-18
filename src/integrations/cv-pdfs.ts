@@ -58,7 +58,7 @@ async function print(origin: string, query: URLSearchParams, out: string) {
         throw new Error(`cv-pdfs: Chrome didn't write ${out}`);
 }
 
-/** Serves dist/ on a free port; "/pdf" is "/pdf/index.html". */
+/** Serves dist/ on a free port; "/cv" is "/cv/index.html". */
 async function serve(root: string) {
     const server = createServer(async (req, res) => {
         const path = decodeURIComponent(new URL(req.url!, "http://x").pathname);
